@@ -1,251 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Визуализация ЦФО — ВРП и выручка сетей</title>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-  <style>
-    :root {
-      --bg: #f7f8fb;
-      --panel: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --accent: #4f46e5;
-      --vrp: #8884d8; /* фиолетовый */
-      --retail: #82ca9d; /* зелёный */
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji"; color: var(--text);
-      background: radial-gradient(1200px 600px at 10% -10%, #eef2ff 0, transparent 60%),
-                  radial-gradient(1000px 500px at 100% 0%, #e0f2fe 0, transparent 60%), var(--bg);
-    }
-    header { text-align: center; padding: 48px 16px 16px; }
-    h1 { font-weight: 800; font-size: clamp(28px, 4vw, 40px); margin: 0 0 8px; color: #1e40af; }
-    header p { margin: 0 auto; max-width: 880px; color: var(--muted); font-size: 18px; }
-
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 56px; }
-
-    .tabs { display: flex; justify-content: center; gap: 12px; margin: 24px 0 12px; flex-wrap: wrap; }
-    .tabs button {
-      border: 0; padding: 12px 18px; border-radius: 999px; background: #fff; color: #1d4ed8;
-      box-shadow: 0 6px 18px rgba(0,0,0,.06); cursor: pointer; font-weight: 600; transition: .25s ease;
-    }
-    .tabs button.active { background: var(--primary); color: #fff; transform: scale(1.04); }
-    .tabs button:hover { background: #eff6ff; }
-
-    .panel { background: var(--panel); border-radius: 16px; box-shadow: 0 20px 40px rgba(2,8,20,.06);
-             padding: 20px; }
-    .panel h2 { text-align: center; margin: 8px 0 12px; font-size: clamp(20px, 3vw, 28px); }
-
-    #chart { width: 100%; height: 520px; }
-
-    .table-panel { margin-top: 24px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    thead { background: #eff6ff; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
-    tbody tr:hover { background: #fafafa; }
-    .muted { color: var(--muted); font-size: 13px; text-align: center; margin-top: 8px; }
-
-    @media (max-width: 800px) {
-      th:nth-child(n+3), td:nth-child(n+3) { display: none; }
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ставки аренды производственных и складских помещений в Казани и пригороде. Сравнение по площади, локации и затратам на заезд.">
+  <meta name="author" content="Никита Литвинов">
+  <title>Аренда производственных и складских помещений в Казани и агломерации | Город электронной коммерции</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1><span style="background:linear-gradient(90deg,#2563eb,#4f46e5);-webkit-background-clip:text;background-clip:text;color:transparent">Визуализация данных</span> доклада</h1>
-    <p>Связь между масштабом экономики региона и выручкой крупных продовольственных торговых сетей в ЦФО.</p>
+  <a class="skip-link" href="#article">К статье</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="https://e-cc.ru/">
+        <img src="assets/brand.svg" width="334" height="88" alt="Город электронной коммерции — главная">
+      </a>
+
+      <nav class="site-nav" aria-label="Разделы сайта">
+        <a href="https://e-cc.ru/o-nas/">О нас</a>
+        <a href="https://e-cc.ru/nashi-uslugi/">Услуги</a>
+        <a href="https://e-cc.ru/proekty/">Проекты</a>
+        <a class="active" href="https://e-cc.ru/stati/" aria-current="true">Статьи</a>
+        <a href="https://e-cc.ru/kontakty/">Контакты</a>
+      </nav>
+
+      <div class="header-contacts">
+        <a class="contact-link" href="https://e-cc.ru/svjazatsja-s-nami/">Связаться с нами</a>
+        <a class="telephone" href="tel:+78007001160">8 (800) 700-11-60</a>
+      </div>
+
+      <details class="mobile-menu">
+        <summary><span class="menu-icon" aria-hidden="true"></span>Меню</summary>
+        <nav class="mobile-nav" aria-label="Разделы сайта">
+          <a href="https://e-cc.ru/o-nas/">О нас</a>
+          <a href="https://e-cc.ru/nashi-uslugi/">Услуги</a>
+          <a href="https://e-cc.ru/proekty/">Проекты</a>
+          <a class="active" href="https://e-cc.ru/stati/" aria-current="true">Статьи</a>
+          <a href="https://e-cc.ru/kontakty/">Контакты</a>
+          <a href="https://e-cc.ru/svjazatsja-s-nami/">Связаться с нами</a>
+          <a class="telephone" href="tel:+78007001160">8 (800) 700-11-60</a>
+        </nav>
+      </details>
+    </div>
   </header>
 
-  <div class="wrap">
-    <div class="tabs">
-      <button id="tab-bar" class="active">ВРП и выручка сетей</button>
-      <button id="tab-line">Доля сетевой выручки в ВРП</button>
-      <button id="tab-pie">Распределение выручки</button>
-    </div>
+  <main>
+    <article id="article" aria-labelledby="article-title" tabindex="-1">
+      <header class="article-header">
+        <div class="article-masthead">
+          <div class="shell">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+              <a href="https://e-cc.ru/">Главная</a>
+              <span aria-hidden="true">/</span>
+              <a href="https://e-cc.ru/stati/">Статьи</a>
+            </nav>
+            <h1 id="article-title">Аренда производственных и&nbsp;складских помещений в&nbsp;Казани и&nbsp;агломерации</h1>
+            <p class="byline">
+              <img class="byline-portrait" src="assets/author-portrait.png" width="64" height="64" alt="" decoding="async">
+              <span>
+                <strong>Никита Литвинов</strong>
+                <span class="byline-role">Финансовый аналитик</span>
+              </span>
+            </p>
+          </div>
+        </div>
+        <figure class="shell cover">
+          <img src="assets/industrial-doors.jpg" width="2400" height="1600" alt="Белые промышленные ворота и отдельный вход на тёмном фасаде" fetchpriority="high">
+          <figcaption><a href="https://www.pexels.com/photo/two-white-doors-19962152/">Jan van der Wolf / Pexels</a></figcaption>
+        </figure>
+      </header>
 
-    <div class="panel">
-      <h2 id="chart-title">ВРП и совокупная выручка крупных продсетей за 1П 2025 (млрд Р)</h2>
-      <div id="chart"></div>
-    </div>
+      <div class="shell article-layout">
+        <nav class="contents" aria-labelledby="contents-title">
+          <h2 id="contents-title">В статье</h2>
+          <ul>
+            <li><a href="#method">Как мы оценивали ставки аренды</a></li>
+            <li><a href="#rates">Ставки аренды по площади и локации</a></li>
+            <li><a href="#fitout">Производство и склад в одном блоке</a></li>
+          </ul>
+        </nav>
 
-    <div class="panel table-panel">
-      <h2>Сводные показатели по регионам ЦФО (1П 2025)</h2>
-      <div style="overflow:auto">
-        <table id="data-table">
-          <thead>
-            <tr>
-              <th>Регион ЦФО</th>
-              <th>ВРП 1П 2025, млрд Р (оценка)</th>
-              <th>Сетевые продажи 1П 2025, млрд Р (оценка)</th>
-              <th>ВРП/день, млн Р</th>
-              <th>Продажи сетей/день, млн Р</th>
-              <th>Продажи сетей, % ВРП</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="article-copy">
+          <p>Сегодня, когда ставки по кредитам всё ещё высоки, а <a href="https://www.cbr.ru/press/PR?file=23102026_133000key.htm">ЦБ на октябрьском заседании сохранил ключевую ставку на уровне 14%</a>, ошибка при выборе локации для переезда или запуска бизнеса может обойтись дорого.</p>
+          <p>Чтобы выбрать подходящую локацию и правильно оценить стоимость аренды, арендатору нужно ответить на один вопрос: «А что, собственно, происходит на рынке именно сейчас?»</p>
+
+          <section aria-labelledby="method">
+            <h2 id="method" tabindex="-1">Как мы оценивали ставки аренды</h2>
+            <p>Прежде всего, при поиске объекта, подходящего по расположению и бюджету, потенциальный арендатор обычно обратится к агрегаторам объявлений, таким как «Авито» или «Циан», но дальше он может столкнуться с рядом трудностей. Один и тот же объект в объявлениях разных пользователей (или риелторских агентств) может предлагаться по разным ценам. Большинство арендодателей не раскрывают информацию о наличии свободных мощностей на их инженерных сетях, НДС и прочих платежах.</p>
+            <p>Большая часть объявлений неактуальна, недоступна либо не существует вовсе. Также не раскрываются агентские комиссии у риелторских агентств, что, в свою очередь, может повысить стоимость проекта. Все эти барьеры на подсознательном уровне могут снизить интерес к развитию бизнеса в Казани и её агломерации уже на этапе поиска помещения.</p>
+          </section>
+
+          <section aria-labelledby="rates">
+            <h2 id="rates" tabindex="-1">Ставки аренды по площади и локации</h2>
+            <p>В выборке медианная месячная ставка аренды без НДС составила <strong class="nowrap">750&nbsp;₽/м²</strong>, средняя — <strong class="nowrap">793&nbsp;₽/м²</strong>, средневзвешенная — <strong class="nowrap">906&nbsp;₽/м²</strong>.</p>
+            <p>При поиске помещения мы бы обратили внимание на три вещи — метраж, расположение и комплектацию. Казань или пригород? Базовый блок или помещение под ключ? Ответы зависят от того, под какую задачу вы ищете объект.</p>
+
+            <section class="rent-scenarios" aria-labelledby="scenario-title">
+              <h3 id="scenario-title">Сценарии аренды</h3>
+
+              <div class="scenario-entry">
+                <h4 id="range-last-mile">Последняя миля</h4>
+                <p>Если вы занимаетесь доставкой последней мили и ищете склад в Казани, для площади <strong class="nowrap">400–1&nbsp;000 м²</strong> ориентир — <span class="nowrap">800–1&nbsp;000&nbsp;₽/м²</span> в месяц. В этот диапазон попали 15 из 21 предложения. Более дорогой адрес может окупиться, если он сокращает пробег до районов, где у вас больше всего заказов.</p>
+              </div>
+
+              <div class="scenario-entry">
+                <h4 id="range-production">Производственные помещения</h4>
+                <p>Для производственных помещений площадью <strong class="nowrap">1&nbsp;000–3&nbsp;000 м²</strong> медианная ставка в пригороде составила <span class="nowrap">650&nbsp;₽/м²</span> в месяц, в Казани — <span class="nowrap">800&nbsp;₽/м²</span>. На площади 2&nbsp;000 м² разница составляет <strong>300&nbsp;тыс.&nbsp;₽ в месяц</strong>. Чтобы понять, сколько бизнес в итоге сэкономит, нужно учесть расходы на доставку и дооснащение за весь срок аренды.</p>
+                <figure class="rate-chart" aria-labelledby="chart-title">
+                  <figcaption>
+                    <h5 id="chart-title">В Казани медианная ставка выше на 150&nbsp;₽/м²</h5>
+                    <p class="chart-unit">Производственные помещения <span class="nowrap">1&nbsp;000–3&nbsp;000&nbsp;м²</span>, ₽/м² в месяц</p>
+                  </figcaption>
+                  <div class="chart" role="img" aria-label="Медианные ставки производственных помещений площадью 1 000–3 000 квадратных метров. Казань — 800, пригород — 650 рублей за квадратный метр в месяц. Шкала от 0 до 1 000.">
+                    <div class="chart-scale" aria-hidden="true">
+                      <span>0</span><span>250</span><span>500</span><span>750</span><span>1&nbsp;000</span>
+                    </div>
+                    <div class="chart-labels" aria-hidden="true"><span>Казань</span><span>Пригород</span></div>
+                    <div class="chart-plot" aria-hidden="true">
+                      <div class="chart-guides"><span></span><span></span><span></span><span></span><span></span></div>
+                      <div class="chart-bar" style="--value: 80%"><span>800</span></div>
+                      <div class="chart-bar chart-bar-comparison" style="--value: 65%"><span>650</span></div>
+                    </div>
+                  </div>
+                  <p class="data-note">Источник — выборка предложений автора. Сравнение учитывает только арендную плату. Условия по НДС для этих медиан требуют уточнения.</p>
+                </figure>
+              </div>
+
+              <div class="scenario-entry">
+                <h4 id="range-large">Крупные площадки</h4>
+                <div class="case-with-photo">
+                  <p>Если вы крупный производитель или логистический оператор и вам нужно <strong class="nowrap">от 5&nbsp;000 м²</strong>, ориентируйтесь на <span class="nowrap">900–1&nbsp;100&nbsp;₽/м²</span> в месяц. По таким ставкам выставлялись 12 из 16 лотов этого метража. Десять площадок из шестнадцати находились за пределами Казани, поэтому я бы сразу смотрел всю агломерацию.</p>
+                  <figure class="article-photo">
+                    <img src="assets/kazan-dsk.jpg" width="3008" height="2000" alt="Корпуса Казанского домостроительного комбината и склад железобетонных изделий под открытым небом" loading="lazy" decoding="async">
+                    <figcaption>Казанский ДСК, 2023. <a href="https://commons.wikimedia.org/w/index.php?oldid=1203430088">MarSaf / Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" aria-label="Лицензия на фото Казанского ДСК — CC BY-SA 4.0">лицензия</a>.</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </section>
+
+            <div class="rates-table">
+              <table aria-describedby="rates-source">
+                <caption>Диапазоны ставок в выборке</caption>
+                <colgroup><col class="table-scenario"><col class="table-rate"><col class="table-count"></colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Площадь и назначение</th>
+                    <th scope="col">Ставка<br><span class="unit">₽/м² в месяц</span></th>
+                    <th scope="col">Лотов <span class="unit">в&nbsp;диапазоне</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">400–1&nbsp;000&nbsp;м² <span class="table-detail">Склады последней мили в Казани</span></th>
+                    <td>800–1&nbsp;000</td>
+                    <td>15 из 21</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">От 5&nbsp;000&nbsp;м² <span class="table-detail">Производство и логистика</span></th>
+                    <td>900–1&nbsp;100</td>
+                    <td>12 из 16</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="data-note" id="rates-source">Источник — выборка предложений автора. Условия по НДС для этих ставок требуют уточнения.</p>
+            </div>
+          </section>
+
+          <section aria-labelledby="fitout">
+            <h2 id="fitout" tabindex="-1">Производство и склад в одном блоке</h2>
+            <p>На <a href="#range-production" aria-label="Этот расчёт аренды для помещения 2 000 квадратных метров">этот расчёт</a> влияет и то, где компания хранит сырьё и готовую продукцию. Если производство и склад находятся по разным адресам, в бюджет добавляются перевозки между ними. Совмещение производства и хранения в одном боксе позволяет сократить эти расходы. При подборе помещений для обзора мы рассматривали и такие варианты.</p>
+            <figure class="article-photo">
+              <img src="assets/light-industrial.png" width="908" height="511" alt="Визуализация корпусов с отдельными въездами на площадке «Ю-Лыткарино»" loading="lazy" decoding="async">
+              <figcaption>Рендер «Ю-Лыткарино», Подмосковье. <a href="https://light-industrial.ru/">light-industrial.ru</a></figcaption>
+            </figure>
+            <p>На том же принципе построен лайт-индастриал (Light Industrial). Это здания, разделённые на отдельные блоки, где можно совместить небольшое производство, склад и офис. <a href="https://protect.gost.ru/gost/details/2f8d9ac0-e925-4879-b379-549703a5e19c">Стандарт</a> действует с 1 сентября 2026 года.</p>
+            <p>В Казанской агломерации уже анонсировали несколько проектов лайт-индастриал. Допустим, вам нужно 500&nbsp;м² под производство и склад. Есть ли свободный бокс и когда можно завезти оборудование? Сколько киловатт выделено на блок? Сколько денег нужно на заезд с учётом депозита и за что придётся доплачивать каждый месяц? Сдают ли помещение готовым к работе или часть работ надо делать за свой счёт? В следующих выпусках сравним условия на конкретных площадках Татарстана.</p>
+          </section>
+
+          <div class="article-return">
+            <a href="https://e-cc.ru/stati/">Все статьи</a>
+          </div>
+        </div>
       </div>
-      <div class="muted">
-        <div>Данные основаны на предоставленном докладе и оценочных расчётах.</div>
-        <div>Период: 1-е полугодие 2025 года (с 1 января по 30 июня 2025, 181 день).</div>
-      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-layout">
+      <a class="footer-brand" href="https://e-cc.ru/">Город электронной коммерции</a>
+      <a href="https://e-cc.ru/kontakty/">Контакты</a>
+      <a href="tel:+78007001160">8 (800) 700-11-60</a>
+      <a href="https://e-cc.ru/confid/">Политика конфиденциальности</a>
     </div>
-  </div>
-
-  <script>
-    // === ДАННЫЕ ===
-    const data = [
-      { region: 'Белгородская', vrp_billions: 670.7, retail_billions: 47.7, vrp_per_day_millions: 3706, retail_per_day_millions: 263.6, retail_share_percent: 7.1 },
-      { region: 'Брянская', vrp_billions: 313.5, retail_billions: 32.5, vrp_per_day_millions: 1732, retail_per_day_millions: 179.5, retail_share_percent: 10.4 },
-      { region: 'Владимирская', vrp_billions: 390.3, retail_billions: 37.8, vrp_per_day_millions: 2156, retail_per_day_millions: 208.7, retail_share_percent: 9.7 },
-      { region: 'Воронежская', vrp_billions: 750.0, retail_billions: 66.4, vrp_per_day_millions: 4149, retail_per_day_millions: 366.6, retail_share_percent: 8.8 },
-      { region: 'Ивановская', vrp_billions: 182.0, retail_billions: 25.0, vrp_per_day_millions: 1006, retail_per_day_millions: 138.0, retail_share_percent: 13.7 },
-      { region: 'Калужская', vrp_billions: 347.0, retail_billions: 29.3, vrp_per_day_millions: 1917, retail_per_day_millions: 161.6, retail_share_percent: 8.4 },
-      { region: 'Костромская', vrp_billions: 138.0, retail_billions: 16.5, vrp_per_day_millions: 763, retail_per_day_millions: 91.2, retail_share_percent: 12.0 },
-      { region: 'Курская', vrp_billions: 332.8, retail_billions: 31.0, vrp_per_day_millions: 1838, retail_per_day_millions: 171.3, retail_share_percent: 9.3 },
-      { region: 'Липецкая', vrp_billions: 396.4, retail_billions: 33.2, vrp_per_day_millions: 2189, retail_per_day_millions: 183.6, retail_share_percent: 8.4 },
-      { region: 'Москва (город)', vrp_billions: 16150.0, retail_billions: 541.5, vrp_per_day_millions: 89227, retail_per_day_millions: 2991, retail_share_percent: 3.4 },
-      { region: 'Моск. область', vrp_billions: 4128.0, retail_billions: 249.6, vrp_per_day_millions: 22794, retail_per_day_millions: 1378, retail_share_percent: 6.0 },
-      { region: 'Орловская', vrp_billions: 194.6, retail_billions: 20.0, vrp_per_day_millions: 1075, retail_per_day_millions: 110.8, retail_share_percent: 10.3 },
-      { region: 'Рязанская', vrp_billions: 309.6, retail_billions: 30.6, vrp_per_day_millions: 1710, retail_per_day_millions: 169.1, retail_share_percent: 9.9 },
-      { region: 'Смоленская', vrp_billions: 241.7, retail_billions: 25.4, vrp_per_day_millions: 1335, retail_per_day_millions: 140.3, retail_share_percent: 10.5 },
-      { region: 'Тамбовская', vrp_billions: 236.9, retail_billions: 26.8, vrp_per_day_millions: 1310, retail_per_day_millions: 147.9, retail_share_percent: 11.3 },
-      { region: 'Тверская', vrp_billions: 314.7, retail_billions: 33.9, vrp_per_day_millions: 1738, retail_per_day_millions: 187.5, retail_share_percent: 10.8 },
-      { region: 'Тульская', vrp_billions: 476.5, retail_billions: 42.2, vrp_per_day_millions: 2633, retail_per_day_millions: 232.9, retail_share_percent: 8.8 },
-      { region: 'Ярославская', vrp_billions: 374.1, retail_billions: 35.2, vrp_per_day_millions: 2066, retail_per_day_millions: 194.4, retail_share_percent: 9.4 },
-    ];
-
-    const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#A28DFF', '#FF007F', '#00FFC4', '#FFD700', '#8A2BE2', '#DC143C', '#20B2AA', '#BA55D3', '#7FFF00', '#D2691E', '#6495ED', '#FF6347', '#4682B4', '#DA70D6'];
-
-    const nfRU = new Intl.NumberFormat('ru-RU');
-    const fmtBillionR = (v) => `${nfRU.format(v)} млрд Р`;
-    const fmtMillionR = (v) => `${nfRU.format(v)} млн Р`;
-
-    // === ТАБЛИЦА ===
-    const tbody = document.querySelector('#data-table tbody');
-    data.forEach(row => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${row.region}</td>
-        <td>${nfRU.format(row.vrp_billions)}</td>
-        <td>${nfRU.format(row.retail_billions)}</td>
-        <td>${nfRU.format(row.vrp_per_day_millions)}</td>
-        <td>${nfRU.format(row.retail_per_day_millions)}</td>
-        <td>${row.retail_share_percent.toFixed(1)}%</td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    // === ЧАРТЫ (ECharts) ===
-    const chartEl = document.getElementById('chart');
-    const chart = echarts.init(chartEl);
-
-    function optionBar() {
-      return {
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { type: 'shadow' },
-          formatter: (params) => {
-            // params — массив точек серий по одному региону
-            const region = params[0]?.axisValue;
-            const lines = params.map(p => `${p.marker} ${p.seriesName}: ${fmtBillionR(p.value)}`);
-            return `<strong>${region}</strong><br/>` + lines.join('<br/>');
-          }
-        },
-        legend: { top: 0 },
-        grid: { left: 60, right: 60, top: 40, bottom: 100 },
-        xAxis: {
-          type: 'category',
-          data: data.map(d => d.region),
-          axisLabel: { rotate: 45, interval: 0 }
-        },
-        yAxis: [
-          { type: 'value', name: 'ВРП (млрд Р)', axisLabel: { formatter: (v) => nfRU.format(v) } },
-          { type: 'value', name: 'Выручка сетей (млрд Р)', axisLabel: { formatter: (v) => nfRU.format(v) }, position: 'right' }
-        ],
-        series: [
-          {
-            name: 'ВРП (оценка)',
-            type: 'bar',
-            data: data.map(d => d.vrp_billions),
-            yAxisIndex: 0,
-            itemStyle: { color: getComputedStyle(document.documentElement).getPropertyValue('--vrp').trim() },
-            emphasis: { focus: 'series' },
-            barMaxWidth: 22, roundCap: true
-          },
-          {
-            name: 'Выручка сетей (оценка)',
-            type: 'bar',
-            data: data.map(d => d.retail_billions),
-            yAxisIndex: 1,
-            itemStyle: { color: getComputedStyle(document.documentElement).getPropertyValue('--retail').trim() },
-            emphasis: { focus: 'series' },
-            barMaxWidth: 22, roundCap: true
-          }
-        ]
-      };
-    }
-
-    function optionLine() {
-      return {
-        tooltip: { trigger: 'axis', formatter: (p) => {
-          const x = p[0];
-          return `<strong>${x.axisValue}</strong><br/>${x.marker} Доля сетевой выручки в ВРП: ${x.value.toFixed(1)}%`;
-        }},
-        grid: { left: 60, right: 20, top: 20, bottom: 100 },
-        xAxis: { type: 'category', data: data.map(d => d.region), axisLabel: { rotate: 45, interval: 0 } },
-        yAxis: { type: 'value', name: 'Доля (%)', axisLabel: { formatter: (v) => `${v}%` } },
-        series: [{
-          name: 'Доля сетевой выручки в ВРП',
-          type: 'line',
-          data: data.map(d => d.retail_share_percent),
-          smooth: true,
-          symbolSize: 8,
-          lineStyle: { width: 3 }
-        }]
-      };
-    }
-
-    function optionPie() {
-      return {
-        tooltip: {
-          trigger: 'item',
-          formatter: (p) => `${p.marker} ${p.name}: ${fmtBillionR(p.value)} (${p.percent.toFixed(1)}%)`
-        },
-        legend: { type: 'scroll', bottom: 0 },
-        series: [{
-          type: 'pie',
-          radius: ['32%', '70%'],
-          center: ['50%', '45%'],
-          label: { formatter: '{b}: {d}%' },
-          data: data.map((d, i) => ({ name: d.region, value: d.retail_billions, itemStyle: { color: COLORS[i % COLORS.length] } }))
-        }]
-      };
-    }
-
-    function setChart(type) {
-      if (type === 'bar') { chart.setOption(optionBar(), true); document.getElementById('chart-title').textContent = 'ВРП и совокупная выручка крупных продсетей за 1П 2025 (млрд Р)'; }
-      if (type === 'line') { chart.setOption(optionLine(), true); document.getElementById('chart-title').textContent = 'Доля среднедневной выручки сетей в среднедневном ВРП (%)'; }
-      if (type === 'pie') { chart.setOption(optionPie(), true); document.getElementById('chart-title').textContent = 'Распределение общей выручки сетей по регионам ЦФО (1П 2025)'; }
-    }
-
-    // Кнопки
-    const btnBar = document.getElementById('tab-bar');
-    const btnLine = document.getElementById('tab-line');
-    const btnPie = document.getElementById('tab-pie');
-    const allBtns = [btnBar, btnLine, btnPie];
-
-    btnBar.addEventListener('click', () => { setChart('bar'); allBtns.forEach(b=>b.classList.remove('active')); btnBar.classList.add('active'); });
-    btnLine.addEventListener('click', () => { setChart('line'); allBtns.forEach(b=>b.classList.remove('active')); btnLine.classList.add('active'); });
-    btnPie.addEventListener('click', () => { setChart('pie'); allBtns.forEach(b=>b.classList.remove('active')); btnPie.classList.add('active'); });
-
-    // Старт
-    setChart('bar');
-    window.addEventListener('resize', () => chart.resize());
-  </script>
+  </footer>
 </body>
 </html>
